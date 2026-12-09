@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  apiUrl: 'https://professional-boilerplate-2.onrender.com',
+  production: true,
+  apiUrl: 'https://<your-render-service>.onrender.com/api',
 };
