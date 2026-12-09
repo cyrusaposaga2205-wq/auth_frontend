@@ -1,0 +1,62 @@
+<div class="shell" [class.collapsed]="isCollapsed()">
+  <aside class="sidebar" id="account-sidebar" [class.open]="mobileOpen()">
+    <div class="logo">
+      <span class="mark">◆</span>
+      <span *ngIf="!isCollapsed()">Flowtrack</span>
+    </div>
+    <nav>
+      <a routerLink="/app/overview" routerLinkActive="active" [attr.title]="isCollapsed() ? 'Overview' : null" (click)="close()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="15" width="7" height="6" rx="1"></rect></svg>
+        <span *ngIf="!isCollapsed()">Overview</span>
+      </a>
+      <a routerLink="/app/my-tasks" routerLinkActive="active" [attr.title]="isCollapsed() ? 'My tasks' : null" (click)="close()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg>
+        <span *ngIf="!isCollapsed()">My tasks</span>
+      </a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="user-card">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="meta" *ngIf="!isCollapsed()">
+        <div class="name">{{ auth.currentUser()?.name }}</div>
+        <div class="role">User</div>
+      </div>
+    </div>
+    <button class="logout" type="button" [attr.title]="isCollapsed() ? 'Sign out' : null" (click)="auth.logout()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+      <span *ngIf="!isCollapsed()">Sign out</span>
+    </button>
+  </aside>
+
+  <button class="overlay" *ngIf="mobileOpen()" type="button" aria-label="Close navigation" (click)="close()"></button>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" aria-label="Toggle navigation" aria-controls="account-sidebar" [attr.aria-expanded]="sidebarExpanded()" (click)="toggle()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+      <div class="title-block">
+        <h1>My workspace</h1>
+        <p>Your assigned tasks</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="notification-wrap">
+          <button class="notification-btn" type="button" aria-label="Notifications" aria-controls="account-notifications" [attr.aria-expanded]="showNotifications()" (click)="toggleNotifications()">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+          </button>
+          <section class="notification-panel" id="account-notifications" *ngIf="showNotifications()" aria-label="Notifications">
+            <h2>Notifications</h2>
+            <div class="notification-empty">
+              <span class="empty-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+              </span>
+              <strong>You're all caught up</strong>
+              <p>New updates about your tasks will appear here.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </header>
+    <div class="content"><router-outlet /></div>
+  </main>
+</div>

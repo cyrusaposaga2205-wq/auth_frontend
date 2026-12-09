@@ -1,0 +1,195 @@
+<div class="page-header">
+  <div>
+    <h2>Task Board</h2>
+    <p>Manage tasks and track progress across your team.</p>
+  </div>
+  <button class="btn btn-primary" (click)="showForm.set(true)">
+    + New Task
+  </button>
+</div>
+
+<div class="kanban-board">
+  <!-- TO DO COLUMN -->
+  <div class="kanban-column">
+    <div class="column-header">
+      <h3 class="column-title"><span class="dot todo"></span> To Do</h3>
+      <span class="task-count">{{ getTasksByStatus('todo').length }}</span>
+    </div>
+    <div class="task-list">
+      <div class="task-card" *ngFor="let t of getTasksByStatus('todo')" (click)="openTask(t)">
+        <div class="task-card-header">
+          <span class="priority-badge" [ngClass]="t.priority">{{ t.priority }}</span>
+          <span *ngIf="t.attachmentUrl" title="File attached" style="font-size: 16px;">📎</span>
+        </div>
+        <h4 class="task-title">{{ t.title }}</h4>
+        <p class="task-desc">{{ t.description }}</p>
+        <div class="task-footer">
+          <div class="assignee">
+            <div class="avatar-xs">{{ t.assignedToName?.charAt(0) }}</div>
+            <span>{{ t.assignedToName }}</span>
+          </div>
+          <span class="due-date">Due: {{ t.dueDate | date:'MMM d' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN PROGRESS COLUMN -->
+  <div class="kanban-column">
+    <div class="column-header">
+      <h3 class="column-title"><span class="dot in-progress"></span> In Progress</h3>
+      <span class="task-count">{{ getTasksByStatus('in-progress').length }}</span>
+    </div>
+    <div class="task-list">
+      <div class="task-card" *ngFor="let t of getTasksByStatus('in-progress')" (click)="openTask(t)">
+        <div class="task-card-header">
+          <span class="priority-badge" [ngClass]="t.priority">{{ t.priority }}</span>
+          <span *ngIf="t.attachmentUrl" title="File attached" style="font-size: 16px;">📎</span>
+        </div>
+        <h4 class="task-title">{{ t.title }}</h4>
+        <p class="task-desc">{{ t.description }}</p>
+        <div class="task-footer">
+          <div class="assignee">
+            <div class="avatar-xs">{{ t.assignedToName?.charAt(0) }}</div>
+            <span>{{ t.assignedToName }}</span>
+          </div>
+          <span class="due-date">Due: {{ t.dueDate | date:'MMM d' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONE COLUMN -->
+  <div class="kanban-column">
+    <div class="column-header">
+      <h3 class="column-title"><span class="dot done"></span> Done</h3>
+      <span class="task-count">{{ getTasksByStatus('done').length }}</span>
+    </div>
+    <div class="task-list">
+      <div class="task-card" *ngFor="let t of getTasksByStatus('done')" (click)="openTask(t)">
+        <div class="task-card-header">
+          <span class="priority-badge" [ngClass]="t.priority">{{ t.priority }}</span>
+          <span *ngIf="t.attachmentUrl" title="File attached" style="font-size: 16px;">📎</span>
+        </div>
+        <h4 class="task-title">{{ t.title }}</h4>
+        <p class="task-desc">{{ t.description }}</p>
+        <div class="task-footer">
+          <div class="assignee">
+            <div class="avatar-xs">{{ t.assignedToName?.charAt(0) }}</div>
+            <span>{{ t.assignedToName }}</span>
+          </div>
+          <span class="due-date">Due: {{ t.dueDate | date:'MMM d' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Task Modal -->
+@if (showForm()) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Create a task</h3>
+      <form [formGroup]="form" (ngSubmit)="createTask()" novalidate>
+        
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input class="form-input" formControlName="title" placeholder="Task title">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" formControlName="description" rows="3" placeholder="What needs to be done?"></textarea>
+        </div>
+
+        <!-- 👇 NEW: Assign to Checklist with Select All -->
+        <div class="form-group">
+          <div class="assign-header">
+            <label class="form-label">Assign to</label>
+            <button type="button" class="text-btn" (click)="selectAllUsers()">
+              {{ isAllSelected() ? 'Unselect All' : 'Select All' }}
+            </button>
+          </div>
+          
+          <div class="user-checklist">
+            <label class="check-item" *ngFor="let u of users">
+              <input type="checkbox" 
+                     [checked]="isUserSelected(u.id)" 
+                     (change)="toggleUser(u.id)">
+              <span>{{ u.name }} <small>({{ u.email }})</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-input" formControlName="priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Due date</label>
+            <input type="date" class="form-input" formControlName="dueDate">
+          </div>
+        </div>
+
+        <div class="text-danger mb-4" *ngIf="formError()">{{ formError() }}</div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="showForm.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Task Details Modal -->
+@if (selectedTask()) {
+  <div class="modal-backdrop" (click)="closeTask()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="priority-badge" [ngClass]="selectedTask()?.priority">{{ selectedTask()?.priority }}</span>
+          <h2>{{ selectedTask()?.title }}</h2>
+        </div>
+        <button class="icon-btn" (click)="closeTask()">✕</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="detail-row">
+          <span class="detail-label">Description</span>
+          <p class="detail-value">{{ selectedTask()?.description || 'No description provided.' }}</p>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Assigned To</span>
+            <span class="detail-value">{{ selectedTask()?.assignedToName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Due Date</span>
+            <span class="detail-value">{{ selectedTask()?.dueDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Status</span>
+            <span class="detail-value" style="text-transform: capitalize;">{{ selectedTask()?.status }}</span>
+          </div>
+        </div>
+
+        <div class="upload-section" *ngIf="selectedTask()?.attachmentUrl">
+          <h4>User Submission</h4>
+          <div class="file-preview">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            <a [href]="baseUrl + selectedTask()?.attachmentUrl" target="_blank" style="color: #166534; font-weight: bold; text-decoration: underline;">
+              Download Uploaded File
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

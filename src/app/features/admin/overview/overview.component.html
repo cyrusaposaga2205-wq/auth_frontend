@@ -1,0 +1,71 @@
+<div class="dashboard-grid">
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Total Users</span>
+        <div class="stat-icon bg-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
+      </div>
+      <div class="stat-value">{{ users().length }}</div>
+      <div class="stat-trend text-success">↑ 12% this month</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Total Tasks</span>
+        <div class="stat-icon bg-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+      </div>
+      <div class="stat-value">{{ tasks().length }}</div>
+      <div class="stat-trend text-success">↑ 8% this week</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">In Progress</span>
+        <div class="stat-icon bg-teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+      </div>
+      <div class="stat-value">{{ count('in-progress') }}</div>
+      <div class="stat-trend text-neutral">On track</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Completed</span>
+        <div class="stat-icon bg-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+      </div>
+      <div class="stat-value">{{ count('done') }}</div>
+      <div class="stat-trend text-success">↑ 15% this month</div>
+    </div>
+  </div>
+
+  <!-- Recent Tasks Table -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent Tasks</h3>
+      <a routerLink="/admin/tasks" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of tasks().slice(0, 5)">
+            <td class="font-medium text-primary">{{ t.title }}</td>
+            <td>{{ t.assignedToName || 'Unassigned' }}</td>
+            <td><span class="badge" [ngClass]="t.status">{{ statusLabel(t.status) }}</span></td>
+            <td class="text-muted">{{ t.dueDate | date:'MMM d, y' }}</td>
+          </tr>
+          <tr *ngIf="tasks().length === 0">
+            <td colspan="4" class="text-center text-muted py-8">No tasks found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

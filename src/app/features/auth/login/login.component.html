@@ -1,0 +1,53 @@
+<div class="login-layout">
+  <!-- Left Brand Panel -->
+  <section class="brand-panel">
+    <div class="brand-content">
+      <div class="brand-logo">◆</div>
+      <h1>Flowtrack</h1>
+      <p class="tagline">Move work forward, together.</p>
+    </div>
+  </section>
+
+  <!-- Right Form Panel -->
+  <section class="form-panel">
+    <div class="form-container">
+      <div class="form-header">
+        <h2>Welcome back</h2>
+        <p>Enter your details to access your workspace.</p>
+      </div>
+
+      @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" class="form-input" formControlName="email" placeholder="name@company.com" [class.invalid]="f.email.touched && f.email.invalid">
+          @if (f.email.touched && f.email.invalid) {
+            <small class="err">Please enter a valid email address.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a routerLink="/auth/forgot-password" class="forgot-link">Forgot password?</a>
+          </div>
+          <input id="password" type="password" class="form-input" formControlName="password" placeholder="••••••••" [class.invalid]="f.password.touched && f.password.invalid">
+          @if (f.password.touched && f.password.invalid) {
+            <small class="err">Password is required (min 8 chars).</small>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" [disabled]="isLoading()">
+          @if (isLoading()) { Signing in... } @else { Sign In }
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Don't have an account? <a routerLink="/auth/register">Sign up</a>
+      </p>
+    </div>
+  </section>
+</div>

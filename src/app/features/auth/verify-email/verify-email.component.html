@@ -1,0 +1,11 @@
+<div class="center-card">
+  <div class="card">
+    <div class="status-icon" [ngClass]="status()">
+      @if (status() === 'pending') { ⏳ }
+      @if (status() === 'success') { ✓ }
+      @if (status() === 'error') { ✕ }
+    </div>
+    <h2>{{ message() }}</h2>
+    <a routerLink="/auth/login" class="primary link-btn">Go to sign in</a>
+  </div>
+</div>

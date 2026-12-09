@@ -1,0 +1,15 @@
+{
+  "framework": "angular",
+  "buildCommand": "npm run build:prod",
+  "outputDirectory": "dist/auth-frontend/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://professional-boilerplate-6.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

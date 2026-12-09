@@ -1,0 +1,172 @@
+:host { display: block; }
+
+.dashboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card,
+.card {
+  border: 1px solid #e3e9f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 19px;
+  animation: dashboard-enter 420ms ease-out both;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.stat-card:nth-child(2) { animation-delay: 50ms; }
+.stat-card:nth-child(3) { animation-delay: 100ms; }
+.stat-card:nth-child(4) { animation-delay: 150ms; }
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4e5e3;
+  box-shadow: 0 12px 26px rgb(15 23 42 / 7%);
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.stat-label { color: #64748b; font-size: 0.8rem; font-weight: 600; }
+
+.stat-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  place-items: center;
+  transition: transform 180ms ease;
+}
+
+.stat-card:hover .stat-icon { transform: scale(1.06); }
+.bg-blue { background: #edf4ff; color: #3974c6; }
+.bg-purple { background: #f4efff; color: #8056c7; }
+.bg-teal { background: #e8f8f5; color: #0e8f82; }
+.bg-green { background: #e9f8f0; color: #16835d; }
+
+.stat-value {
+  margin-bottom: 5px;
+  color: #17263d;
+  font-size: clamp(1.75rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.stat-trend { font-size: 0.73rem; font-weight: 600; }
+.text-success { color: #16835d; }
+.text-neutral { color: #758398; }
+
+.card {
+  min-width: 0;
+  padding: 22px 24px;
+  animation: dashboard-enter 500ms 120ms ease-out both;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.card-header h3 {
+  color: #172033;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.table-responsive { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+
+.data-table th {
+  padding: 11px 14px;
+  border-bottom: 1px solid #e8edf3;
+  color: #718096;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 14px;
+  border-bottom: 1px solid #edf1f5;
+  color: #526176;
+  font-size: 0.84rem;
+}
+
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:not(:last-child):hover td { background: #f8fafc; }
+.font-medium { color: #233149; font-weight: 600; }
+.text-primary { color: #233149; }
+.text-muted { color: #718096; }
+.text-center { text-align: center; }
+.py-8 { padding-block: 32px; }
+
+.badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge.todo { background: #fff5dc; color: #93600c; }
+.badge.in-progress { background: #e8f8f5; color: #08776c; }
+.badge.done { background: #e9f8f0; color: #13744f; }
+
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1100px) {
+  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .dashboard-grid { gap: 16px; }
+  .stats-row { gap: 10px; }
+  .stat-card { padding: 15px; border-radius: 13px; }
+  .stat-label { font-size: 0.73rem; }
+  .stat-icon { width: 33px; height: 33px; }
+  .card { padding: 17px 14px; border-radius: 13px; }
+  .card-header { align-items: flex-start; }
+  .data-table { min-width: 600px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

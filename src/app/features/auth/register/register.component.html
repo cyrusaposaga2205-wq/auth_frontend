@@ -1,0 +1,68 @@
+<div class="login-shell">
+  <section class="brand-panel">
+    <div class="brand-content">
+      <div class="brand-mark">◆</div>
+      <h1>Flowtrack</h1>
+      <p class="tagline">Join your team's workspace.</p>
+    </div>
+    <div class="brand-glow"></div>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-wrap">
+      <h2>Create your account</h2>
+      <p class="sub">A few details and you're in.</p>
+
+      @if (error()) { <div class="alert-error">{{ error() }}</div> }
+      @if (successMessage) {
+        <div class="alert-success">{{ successMessage }} You can now log in.</div>
+      }
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+        <label>Full name</label>
+        <input formControlName="name" placeholder="Jane Doe"
+               [class.invalid]="f.name.touched && f.name.invalid">
+        @if (f.name.touched && f.name.invalid) {
+          <small class="err">Name must be at least 2 characters.</small>
+        }
+
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="you@company.com"
+               [class.invalid]="f.email.touched && f.email.invalid">
+        @if (f.email.touched && f.email.invalid) {
+          <small class="err">
+            @if (f.email.errors?.['required']) { Email is required. }
+            @if (f.email.errors?.['email']) { Please enter a valid email. }
+          </small>
+        }
+
+        <div class="row-2">
+          <div>
+            <label>Password</label>
+            <input type="password" formControlName="password" placeholder="••••••••"
+                   [class.invalid]="f.password.touched && f.password.invalid">
+            @if (f.password.touched && f.password.invalid) {
+              <small class="err">Min 8 chars, letters + numbers.</small>
+            }
+          </div>
+          <div>
+            <label>Confirm</label>
+            <input type="password" formControlName="confirmPassword" placeholder="••••••••"
+                   [class.invalid]="f.confirmPassword.touched && f.confirmPassword.invalid">
+          </div>
+        </div>
+
+        <label>Age (optional)</label>
+        <input type="number" formControlName="age" min="13" max="120">
+
+        <button type="submit" class="primary" [disabled]="isLoading()">
+          @if (isLoading()) { Creating account… } @else { Create account }
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a routerLink="/auth/login" class="link">Sign in</a>
+      </p>
+    </div>
+  </section>
+</div>
