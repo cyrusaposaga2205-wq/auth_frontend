@@ -53,6 +53,15 @@ Deploy `dist/auth-frontend/browser` as a static site. Configure the hosting plat
 
 The production frontend uses `/api` on the same origin. The local development environment continues to use `http://localhost:3000/api`.
 
+### Deploying on Vercel
+
+Import the frontend repository into Vercel and set its root directory to the Angular app folder. Use these build settings:
+
+- Build command: `npm run build:prod`
+- Output directory: `dist/auth-frontend/browser`
+
+`vercel.json` proxies `/api/*` to the deployed Render API and rewrites other unmatched routes to `index.html`. After the first Vercel deployment, set the Render backend's `FRONTEND_URL` and CORS allowed origin to the Vercel deployment's HTTPS origin, then redeploy the backend if required.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
