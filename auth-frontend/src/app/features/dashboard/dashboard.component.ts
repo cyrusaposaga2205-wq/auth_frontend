@@ -1,25 +1,27 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
-
 @Component({
-   selector: 'app-dashboard',
-   standalone: true,
-   imports: [CommonModule, RouterLink],
-   templateUrl: './dashboard.component.html'
+  selector: 'app-dashboard',
+  standalone: true,
+  templateUrl: './dashboard.component.html',
 })
-export class DashboardComponent {
-   private authService = inject(AuthService);
+export class DashboardComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
+  ngOnInit(): void {
+    const user = this.authService.currentUser();
+    if (!user) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
 
-   currentUser = this.authService.currentUser;
-   isLoggedIn = this.authService.isLoggedIn;
-
-
-   logout(): void {
-       this.authService.logout();
-   }
+    if (user.role === 'admin') {
+      this.router.navigate(['/admin/overview']);
+    } else {
+      this.router.navigate(['/user/overview']);
+    }
+  }
 }
-

@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div class="header-left">
+    <h2>User Management</h2>
+    <p>Manage roles, permissions, and account statuses.</p>
+  </div>
+  <div class="header-right">
+    <div class="search-box">
+      <input type="text" placeholder="Search by name or email..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+    </div>
+  </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filteredUsers()">
+          <td>
+            <div class="user-cell">
+              <div class="avatar-sm">{{ u.name.charAt(0) }}</div>
+              <div class="user-details">
+                <span class="user-name">{{ u.name }} <span class="you-badge" *ngIf="isSelf(u)">(You)</span></span>
+                <span class="user-email">{{ u.email }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="role-badge" [class.admin]="u.role === 'admin'">{{ u.role }}</span>
+          </td>
+          <td>
+            <span class="status-badge" [class.disabled]="!u.isActive">
+              <span class="status-dot"></span>
+              {{ u.isActive ? 'Active' : 'Disabled' }}
+            </span>
+          </td>
+          <td class="text-right">
+            <div class="action-buttons">
+              <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'user'" (click)="openModal(u, 'promote')">Promote</button>
+              <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'admin' && !isSelf(u)" (click)="openModal(u, 'demote')">Demote</button>
+              <button class="btn btn-danger btn-sm" *ngIf="u.isActive && !isSelf(u)" (click)="openModal(u, 'disable')">Disable</button>
+              <button class="btn btn-secondary btn-sm" *ngIf="!u.isActive" (click)="openModal(u, 'activate')">Activate</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-modal 
+  [isOpen]="modalOpen()" 
+  [title]="modalTitle" 
+  [confirmText]="modalConfirmText"
+  [confirmClass]="modalAction() === 'disable' ? 'btn-danger' : 'btn-primary'"
+  [isProcessing]="isProcessing()"
+  (close)="closeModal()" 
+  (confirm)="confirmAction()">
+  
+  <p>Are you sure you want to perform this action for <strong>{{ selectedUser()?.name }}</strong>?</p>
+  
+  <div class="warning-box" *ngIf="modalAction() === 'promote'">
+    This account will gain access to administrative features.
+  </div>
+  
+  <div class="warning-box danger" *ngIf="modalAction() === 'disable'">
+    The user will lose access to the application immediately.
+  </div>
+
+</app-modal>

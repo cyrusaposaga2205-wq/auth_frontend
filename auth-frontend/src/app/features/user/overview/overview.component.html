@@ -1,0 +1,39 @@
+<div class="stats">
+  <div class="stat">
+    <div class="label">Assigned</div>
+    <div class="val">{{ tasks().length }}</div>
+  </div>
+  <div class="stat todo">
+    <div class="label">To do</div>
+    <div class="val">{{ count('todo') }}</div>
+  </div>
+  <div class="stat prog">
+    <div class="label">In progress</div>
+    <div class="val">{{ count('in-progress') }}</div>
+  </div>
+  <div class="stat done">
+    <div class="label">Done</div>
+    <div class="val">{{ count('done') }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Up next</h2>
+    <a routerLink="/app/my-tasks" class="link">View all →</a>
+  </div>
+  <div class="list">
+    @for (t of tasks().slice(0, 5); track t.id) {
+      <div class="row">
+        <div class="dot" [ngClass]="t.status"></div>
+        <div class="body">
+          <div class="title">{{ t.title }}</div>
+          <div class="meta">Due {{ t.dueDate }}</div>
+        </div>
+        <span class="badge" [ngClass]="t.status">{{ statusLabel(t.status) }}</span>
+      </div>
+    } @empty {
+      <div class="empty">No tasks assigned.</div>
+    }
+  </div>
+</div>

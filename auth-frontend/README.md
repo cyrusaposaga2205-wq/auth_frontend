@@ -36,6 +36,23 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Deployment
+
+Build the production bundle with:
+
+```bash
+npm run build:prod
+```
+
+Deploy `dist/auth-frontend/browser` as a static site. Configure the hosting platform to:
+
+- Serve `index.html` for client-side routes that do not match a static file.
+- Proxy `/api/*` to the backend API, preserving the `/api` prefix.
+- Set the backend's `FRONTEND_URL` to the deployed frontend HTTPS origin.
+- Set the backend CORS allowlist to the deployed frontend HTTPS origin.
+
+The production frontend uses `/api` on the same origin. The local development environment continues to use `http://localhost:3000/api`.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
