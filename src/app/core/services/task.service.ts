@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, CreateTaskRequest, Task, TaskAssignee, TaskStatus, UpdateTaskRequest, User } from '../models';
+import { ApiResponse, CreateTaskRequest, Task, TaskStatus, UpdateTaskRequest, User } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -16,11 +16,6 @@ export class TaskService {
 
   getForUser(userId: number): Observable<Task[]> {
     return this.http.get<ApiResponse<Task[]>>(`${this.apiUrl}/tasks?assignee=${userId}`)
-      .pipe(map(r => r.data || []));
-  }
-
-  getAssignableUsers(): Observable<TaskAssignee[]> {
-    return this.http.get<ApiResponse<TaskAssignee[]>>(`${this.apiUrl}/tasks/assignees`)
       .pipe(map(r => r.data || []));
   }
 

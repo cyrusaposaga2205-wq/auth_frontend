@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
     <h2>My Tasks</h2>
-    <p>Create tasks, assign them to an active teammate, and manage work assigned to you.</p>
+    <p>Create tasks for yourself and manage the work assigned to you.</p>
   </div>
   <button class="btn btn-primary" (click)="openCreateForm()">+ New Task</button>
 </div>
@@ -67,15 +67,6 @@
             <label class="form-label" for="task-due-date">Due date</label>
             <input id="task-due-date" type="date" class="form-input" formControlName="dueDate">
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="task-assigned-to">Assign to</label>
-          <select id="task-assigned-to" class="form-input" formControlName="assignedTo">
-            <option [ngValue]="null" disabled>Select an active teammate</option>
-            <option *ngFor="let user of assignees" [ngValue]="user.id">{{ user.name }}{{ user.id === auth.currentUser()?.id ? ' (you)' : '' }}</option>
-          </select>
-          <small class="text-danger" *ngIf="assigneesError()">{{ assigneesError() }}</small>
-          <small class="text-danger" *ngIf="form.get('assignedTo')?.touched && form.get('assignedTo')?.invalid">Choose who this task is assigned to.</small>
         </div>
         <p class="text-danger" *ngIf="formError()">{{ formError() }}</p>
         <div class="modal-actions">

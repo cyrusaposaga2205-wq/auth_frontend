@@ -38,12 +38,6 @@ export interface Task {
   attachmentUrl?: string;
 }
 
-export interface TaskAssignee {
-  id: number;
-  name: string;
-  role: Role;
-}
-
 export interface CreateTaskRequest {
   title: string;
   description?: string | null;

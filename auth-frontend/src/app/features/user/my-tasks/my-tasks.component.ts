@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { TaskService } from '../../../core/services/task.service';
-import { Task, TaskAssignee, TaskStatus } from '../../../core/models';
+import { Task, TaskStatus } from '../../../core/models';
 import { ToastService } from '../../../shared/services/toast.service';
 import { environment } from '../../../../environments/environment';
 
@@ -18,8 +18,6 @@ export class MyTasksComponent {
   private fb = new FormBuilder();
   baseUrl = environment.apiUrl.replace(/\/api\/?$/, '');
   tasks = signal<Task[]>([]);
-  assignees: TaskAssignee[] = [];
-  assigneesError = signal<string | null>(null);
   selectedTask = signal<Task | null>(null);
   showForm = signal(false);
   editingTask = signal<Task | null>(null);
@@ -32,7 +30,6 @@ export class MyTasksComponent {
     description: [''],
     priority: ['medium', Validators.required],
     dueDate: ['', Validators.required],
-    assignedTo: [null as number | null, Validators.required],
   });
 
   constructor(
@@ -41,10 +38,6 @@ export class MyTasksComponent {
     private toast: ToastService
   ) { 
     this.refresh(); 
-    this.taskSvc.getAssignableUsers().subscribe({
-      next: users => this.assignees = users,
-      error: () => this.assigneesError.set('Could not load active users. Refresh and try again.'),
-    });
   }
 
   refresh() {
@@ -71,7 +64,6 @@ export class MyTasksComponent {
       description: '',
       priority: 'medium',
       dueDate: '',
-      assignedTo: this.auth.currentUser()?.id ?? null,
     });
     this.showForm.set(true);
   }
@@ -86,7 +78,6 @@ export class MyTasksComponent {
       description: task.description || '',
       priority: task.priority,
       dueDate: task.dueDate || '',
-      assignedTo: task.assignedToId ?? this.auth.currentUser()?.id ?? null,
     });
     this.showForm.set(true);
   }
@@ -109,7 +100,6 @@ export class MyTasksComponent {
       description: value.description || '',
       priority: value.priority as Task['priority'],
       dueDate: value.dueDate || null,
-      assignedTo: value.assignedTo!,
     };
     const editing = this.editingTask();
     const onSuccess = () => {
