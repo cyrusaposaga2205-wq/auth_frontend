@@ -3,7 +3,7 @@
     <h2>Task Board</h2>
     <p>Manage tasks and track progress across your team.</p>
   </div>
-  <button class="btn btn-primary" (click)="showForm.set(true)">
+  <button class="btn btn-primary" (click)="openCreateForm()">
     + New Task
   </button>
 </div>
@@ -89,7 +89,7 @@
 @if (showForm()) {
   <div class="modal-backdrop">
     <div class="modal-box">
-      <h3>Create a task</h3>
+      <h3>{{ editingTask() ? 'Edit task' : 'Create a task' }}</h3>
       <form [formGroup]="form" (ngSubmit)="createTask()" novalidate>
         
         <div class="form-group">
@@ -102,15 +102,15 @@
           <textarea class="form-input" formControlName="description" rows="3" placeholder="What needs to be done?"></textarea>
         </div>
 
-        <!-- 👇 NEW: Assign to Checklist with Select All -->
         <div class="form-group">
           <div class="assign-header">
             <label class="form-label">Assign to</label>
-            <button type="button" class="text-btn" (click)="selectAllUsers()">
+            <button *ngIf="!editingTask()" type="button" class="text-btn" (click)="selectAllUsers()">
               {{ isAllSelected() ? 'Unselect All' : 'Select All' }}
             </button>
           </div>
-          
+
+          <p class="text-danger" *ngIf="usersError()">{{ usersError() }}</p>
           <div class="user-checklist">
             <label class="check-item" *ngFor="let u of users">
               <input type="checkbox" 
@@ -118,7 +118,11 @@
                      (change)="toggleUser(u.id)">
               <span>{{ u.name }} <small>({{ u.email }})</small></span>
             </label>
+            <p *ngIf="users.length === 0 && !usersError()">No active users to assign.</p>
           </div>
+          <small class="text-danger" *ngIf="form.get('assignedTo')?.invalid && form.get('assignedTo')?.touched">
+            {{ editingTask() ? 'Select one assignee.' : 'Select at least one assignee.' }}
+          </small>
         </div>
 
         <div class="form-row">
@@ -139,8 +143,8 @@
         <div class="text-danger mb-4" *ngIf="formError()">{{ formError() }}</div>
 
         <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" (click)="showForm.set(false)">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create task</button>
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary">{{ editingTask() ? 'Save changes' : 'Create task' }}</button>
         </div>
       </form>
     </div>
@@ -160,6 +164,7 @@
       </div>
       
       <div class="modal-body">
+        <p class="text-danger" *ngIf="formError()">{{ formError() }}</p>
         <div class="detail-row">
           <span class="detail-label">Description</span>
           <p class="detail-value">{{ selectedTask()?.description || 'No description provided.' }}</p>
@@ -188,6 +193,12 @@
               Download Uploaded File
             </a>
           </div>
+        </div>
+
+        <div class="modal-actions task-actions">
+          <button *ngIf="selectedTask()?.status !== 'done'" class="btn btn-primary" (click)="markDone(selectedTask()!)">Mark as done</button>
+          <button class="btn btn-secondary" (click)="openEditTask(selectedTask()!)">Edit</button>
+          <button class="btn btn-danger" (click)="deleteTask(selectedTask()!)">Delete</button>
         </div>
       </div>
     </div>

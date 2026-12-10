@@ -160,6 +160,7 @@
 .form-input:focus { outline: none; background: white; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(19, 168, 150, 0.1); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
+.task-actions { flex-wrap: wrap; margin-top: 20px; }
 .text-danger { color: var(--danger); font-size: 13px; margin-bottom: 12px; font-weight: 500; }
 .mb-4 { margin-bottom: 16px; }
 

@@ -1,8 +1,9 @@
 <div class="page-header">
   <div>
     <h2>My Tasks</h2>
-    <p>View and manage your assigned tasks.</p>
+    <p>Create tasks, assign them to an active teammate, and manage work assigned to you.</p>
   </div>
+  <button class="btn btn-primary" (click)="openCreateForm()">+ New Task</button>
 </div>
 
 <div class="task-grid">
@@ -17,8 +18,8 @@
     
     <div class="task-footer">
       <div class="assignee">
-        <div class="avatar-xs">{{ auth.currentUser()?.name?.charAt(0) }}</div>
-        <span>{{ auth.currentUser()?.name }}</span>
+        <div class="avatar-xs">{{ t.assignedToName?.charAt(0) }}</div>
+        <span>{{ t.assignedToName }}</span>
       </div>
       <span class="due-date">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -29,10 +30,62 @@
   
   <div *ngIf="tasks().length === 0" class="empty-state">
     <div class="empty-icon">📋</div>
-    <h3>No tasks assigned</h3>
-    <p>You are all caught up! Enjoy your day.</p>
+    <h3>No tasks yet</h3>
+    <p>Create a task for yourself to get started.</p>
   </div>
 </div>
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingTask() ? 'Edit task' : 'Create a task' }}</h2>
+        <button type="button" class="icon-btn" (click)="closeForm()">✕</button>
+      </div>
+      <form class="modal-body task-form" [formGroup]="form" (ngSubmit)="saveTask()" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="task-title">Title</label>
+          <input id="task-title" class="form-input" formControlName="title" placeholder="Task title">
+          <small class="text-danger" *ngIf="form.get('title')?.touched && form.get('title')?.invalid">
+            Enter a title with at least 3 characters.
+          </small>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="task-description">Description</label>
+          <textarea id="task-description" class="form-input" formControlName="description" rows="3" placeholder="What needs to be done?"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="task-priority">Priority</label>
+            <select id="task-priority" class="form-input" formControlName="priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="task-due-date">Due date</label>
+            <input id="task-due-date" type="date" class="form-input" formControlName="dueDate">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="task-assigned-to">Assign to</label>
+          <select id="task-assigned-to" class="form-input" formControlName="assignedTo">
+            <option [ngValue]="null" disabled>Select an active teammate</option>
+            <option *ngFor="let user of assignees" [ngValue]="user.id">{{ user.name }}{{ user.id === auth.currentUser()?.id ? ' (you)' : '' }}</option>
+          </select>
+          <small class="text-danger" *ngIf="assigneesError()">{{ assigneesError() }}</small>
+          <small class="text-danger" *ngIf="form.get('assignedTo')?.touched && form.get('assignedTo')?.invalid">Choose who this task is assigned to.</small>
+        </div>
+        <p class="text-danger" *ngIf="formError()">{{ formError() }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary">{{ editingTask() ? 'Save changes' : 'Create task' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
 
 <!-- Task Details Modal -->
 @if (selectedTask()) {
@@ -53,6 +106,10 @@
         </div>
 
         <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Assigned to</span>
+            <span class="detail-value">{{ selectedTask()?.assignedToName || 'Unassigned' }}</span>
+          </div>
           <div class="detail-item">
             <span class="detail-label">Due Date</span>
             <span class="detail-value">{{ selectedTask()?.dueDate | date:'mediumDate' }}</span>
@@ -87,6 +144,12 @@
           <button class="btn btn-primary w-full mt-4" [disabled]="!selectedFile || isUploading()" (click)="uploadFile()">
             {{ isUploading() ? 'Uploading...' : 'Submit File' }}
           </button>
+        </div>
+        <p class="text-danger" *ngIf="formError()">{{ formError() }}</p>
+        <div class="modal-actions task-actions">
+          <button *ngIf="canMarkDone(selectedTask()!)" class="btn btn-primary" (click)="markDone(selectedTask()!)">Mark as done</button>
+          <button *ngIf="canManageTask(selectedTask()!)" class="btn btn-secondary" (click)="openEditTask(selectedTask()!)">Edit</button>
+          <button *ngIf="canManageTask(selectedTask()!)" class="btn btn-danger" (click)="deleteTask(selectedTask()!)">Delete</button>
         </div>
       </div>
     </div>

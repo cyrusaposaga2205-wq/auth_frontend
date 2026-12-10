@@ -27,12 +27,36 @@ export interface ApiResponse<T> {
 export interface Task {
   id: number;
   title: string;
-  description: string;
-  assignedTo: number | number[]; // 👈 Allow array
+  description: string | null;
+  assignedToId: number | null;
+  createdById: number | null;
   assignedToName: string;
   status: TaskStatus;
   priority: 'low' | 'medium' | 'high';
-  dueDate: string;
+  dueDate: string | null;
   createdAt: string;
   attachmentUrl?: string;
+}
+
+export interface TaskAssignee {
+  id: number;
+  name: string;
+  role: Role;
+}
+
+export interface CreateTaskRequest {
+  title: string;
+  description?: string | null;
+  assignedTo?: number | number[];
+  priority: Task['priority'];
+  dueDate?: string | null;
+}
+
+export interface UpdateTaskRequest {
+  title?: string;
+  description?: string | null;
+  assignedTo?: number;
+  priority?: Task['priority'];
+  dueDate?: string | null;
+  status?: TaskStatus;
 }

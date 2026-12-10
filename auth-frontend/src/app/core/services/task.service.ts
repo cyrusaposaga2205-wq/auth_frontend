@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, Task, TaskStatus, User } from '../models';
+import { ApiResponse, CreateTaskRequest, Task, TaskAssignee, TaskStatus, UpdateTaskRequest, User } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -19,14 +19,23 @@ export class TaskService {
       .pipe(map(r => r.data || []));
   }
 
-  create(data: Omit<Task, 'id' | 'createdAt' | 'assignedToName'>): Observable<Task> {
-    return this.http.post<ApiResponse<Task>>(`${this.apiUrl}/tasks`, data)
+  getAssignableUsers(): Observable<TaskAssignee[]> {
+    return this.http.get<ApiResponse<TaskAssignee[]>>(`${this.apiUrl}/tasks/assignees`)
+      .pipe(map(r => r.data || []));
+  }
+
+  create(data: CreateTaskRequest): Observable<Task[]> {
+    return this.http.post<ApiResponse<Task[]>>(`${this.apiUrl}/tasks`, data)
+      .pipe(map(r => r.data || []));
+  }
+
+  update(id: number, data: UpdateTaskRequest): Observable<Task> {
+    return this.http.patch<ApiResponse<Task>>(`${this.apiUrl}/tasks/${id}`, data)
       .pipe(map(r => r.data!));
   }
 
   updateStatus(id: number, status: TaskStatus): Observable<Task> {
-    return this.http.patch<ApiResponse<Task>>(`${this.apiUrl}/tasks/${id}`, { status })
-      .pipe(map(r => r.data!));
+    return this.update(id, { status });
   }
 
   delete(id: number): Observable<void> {
