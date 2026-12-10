@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://professional-boilerplate-9.onrender.com",
+    "target": "https://professional-boilerplate-11.onrender.com",
     "secure": true,
     "changeOrigin": true,
     "logLevel": "info"
