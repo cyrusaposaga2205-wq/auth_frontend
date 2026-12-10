@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://professional-boilerplate-11.onrender.com/api/:path*"
+      "destination": "https://professional-boilerplate-12.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
