@@ -32,8 +32,6 @@ export class ProfileComponent {
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     gender: [''],
     phoneNumber: ['', Validators.pattern(/^(?=.*\d)[+()0-9\s.-]{7,30}$/)],
-    bio: ['', Validators.maxLength(500)],
-    statusMessage: ['', Validators.maxLength(120)],
   });
 
   constructor() {
@@ -68,8 +66,6 @@ export class ProfileComponent {
       name: person.name || '',
       gender: person.gender || '',
       phoneNumber: person.phoneNumber || '',
-      bio: person.bio || '',
-      statusMessage: person.statusMessage || '',
     });
     this.isEditing.set(true);
   }
@@ -91,8 +87,6 @@ export class ProfileComponent {
       name: values.name.trim(),
       gender: (values.gender || null) as Gender | null,
       phoneNumber: values.phoneNumber.trim() || null,
-      bio: values.bio.trim() || null,
-      statusMessage: values.statusMessage.trim() || null,
     };
     const request = this.isOwnProfile()
       ? this.profiles.updateMine(update)
@@ -107,7 +101,7 @@ export class ProfileComponent {
           this.auth.updateCurrentUserProfile(saved);
         }
         this.isEditing.set(false);
-        this.notice.set('Profile updated. Changes are now visible to your team.');
+        this.notice.set('Profile updated.');
       },
       error: err => this.error.set(err.error?.error?.message || 'Could not save this profile.'),
     });

@@ -1,5 +1,4 @@
 import { Component, signal, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { TaskService } from '../../../core/services/task.service';
@@ -12,7 +11,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, ModalComponent, RouterLink],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css'],
 })

@@ -23,35 +23,45 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let u of filteredUsers()">
-          <td>
-            <div class="user-cell">
-              <div class="avatar-sm">{{ u.name.charAt(0) }}</div>
-              <div class="user-details">
-                <span class="user-name">{{ u.name }} <span class="you-badge" *ngIf="isSelf(u)">(You)</span></span>
-                <span class="user-email">{{ u.email }}</span>
+        @for (u of filteredUsers(); track u.id) {
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="avatar-sm">{{ u.name.charAt(0) }}</div>
+                <div class="user-details">
+                  <span class="user-name">{{ u.name }} @if (isSelf(u)) { <span class="you-badge">(You)</span> }</span>
+                  <span class="user-email">{{ u.email }}</span>
+                </div>
               </div>
-            </div>
-          </td>
-          <td>
-            <span class="role-badge" [class.admin]="u.role === 'admin'">{{ u.role }}</span>
-          </td>
-          <td>
-            <span class="status-badge" [class.disabled]="!u.isActive">
-              <span class="status-dot"></span>
-              {{ u.isActive ? 'Active' : 'Disabled' }}
-            </span>
-          </td>
-          <td class="text-right">
-            <div class="action-buttons">
-              <a class="btn btn-secondary btn-sm" [routerLink]="['/profile', u.id]">View / edit profile</a>
-              <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'user'" (click)="openModal(u, 'promote')">Promote</button>
-              <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'admin' && !isSelf(u)" (click)="openModal(u, 'demote')">Demote</button>
-              <button class="btn btn-danger btn-sm" *ngIf="u.isActive && !isSelf(u)" (click)="openModal(u, 'disable')">Disable</button>
-              <button class="btn btn-secondary btn-sm" *ngIf="!u.isActive" (click)="openModal(u, 'activate')">Activate</button>
-            </div>
-          </td>
-        </tr>
+            </td>
+            <td>
+              <span class="role-badge" [class.admin]="u.role === 'admin'">{{ u.role }}</span>
+            </td>
+            <td>
+              <span class="status-badge" [class.disabled]="!u.isActive">
+                <span class="status-dot"></span>
+                {{ u.isActive ? 'Active' : 'Disabled' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <div class="action-buttons">
+                <a class="btn btn-secondary btn-sm" [routerLink]="['/profile', u.id]">View / edit profile</a>
+                @if (u.role === 'user') {
+                  <button class="btn btn-secondary btn-sm" (click)="openModal(u, 'promote')">Promote</button>
+                }
+                @if (u.role === 'admin' && !isSelf(u)) {
+                  <button class="btn btn-secondary btn-sm" (click)="openModal(u, 'demote')">Demote</button>
+                }
+                @if (u.isActive && !isSelf(u)) {
+                  <button class="btn btn-danger btn-sm" (click)="openModal(u, 'disable')">Disable</button>
+                }
+                @if (!u.isActive) {
+                  <button class="btn btn-secondary btn-sm" (click)="openModal(u, 'activate')">Activate</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>
@@ -68,13 +78,16 @@
   
   <p>Are you sure you want to perform this action for <strong>{{ selectedUser()?.name }}</strong>?</p>
   
-  <div class="warning-box" *ngIf="modalAction() === 'promote'">
-    This account will gain access to administrative features.
-  </div>
-  
-  <div class="warning-box danger" *ngIf="modalAction() === 'disable'">
-    The user will lose access to the application immediately.
-  </div>
+  @if (modalAction() === 'promote') {
+    <div class="warning-box">
+      This account will gain access to administrative features.
+    </div>
+  }
+  @if (modalAction() === 'disable') {
+    <div class="warning-box danger">
+      The user will lose access to the application immediately.
+    </div>
+  }
 
 </app-modal>
 
