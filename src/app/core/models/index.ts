@@ -1,5 +1,6 @@
 export type Role = 'user' | 'admin';
 export type TaskStatus = 'todo' | 'in-progress' | 'done';
+export type Gender = 'woman' | 'man' | 'non-binary' | 'prefer-not-to-say';
 
 export interface User {
   id: number;
@@ -8,13 +9,39 @@ export interface User {
   role: Role;
   isActive: boolean;
   createdAt: string;
+  gender?: Gender | null;
+  phoneNumber?: string | null;
+  bio?: string | null;
+  statusMessage?: string | null;
+}
+
+export interface ProfileSummary {
+  id: number;
+  name: string;
+  role: Role;
+  bio: string | null;
+  statusMessage: string | null;
+  createdAt: string;
+}
+
+export interface ProfileView extends ProfileSummary {
+  email?: string;
+  gender?: Gender | null;
+  phoneNumber?: string | null;
 }
 
 export interface LoginRequest { email: string; password: string; }
 
 export interface RegisterRequest {
-  name: string; email: string; password: string; age?: number;
+  name: string;
+  email: string;
+  password: string;
+  age?: number;
+  gender: Gender;
+  phoneNumber: string;
 }
+
+export type ProfileUpdate = Pick<User, 'name' | 'gender' | 'phoneNumber' | 'bio' | 'statusMessage'>;
 
 export interface AuthResponse { token: string; user: User; }
 

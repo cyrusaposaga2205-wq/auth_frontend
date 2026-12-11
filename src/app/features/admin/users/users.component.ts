@@ -7,11 +7,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { User } from '../../../core/models';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent, RouterLink],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css'],
 })

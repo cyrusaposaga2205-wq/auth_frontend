@@ -13,6 +13,14 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg>
         <span *ngIf="!isCollapsed()">My tasks</span>
       </a>
+      <a routerLink="/app/team" routerLinkActive="active" [attr.title]="isCollapsed() ? 'Team' : null" (click)="close()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span *ngIf="!isCollapsed()">Team</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" [attr.title]="isCollapsed() ? 'My profile' : null" (click)="close()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+        <span *ngIf="!isCollapsed()">My profile</span>
+      </a>
     </nav>
     <div class="spacer"></div>
     <div class="user-card">

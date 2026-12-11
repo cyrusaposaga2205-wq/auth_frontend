@@ -38,6 +38,32 @@
 
         <div class="row-2">
           <div>
+            <label for="register-gender">Gender</label>
+            <select id="register-gender" formControlName="gender"
+                    [class.invalid]="f.gender.touched && f.gender.invalid">
+              <option value="" disabled>Select an option</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="non-binary">Non-binary</option>
+              <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+            @if (f.gender.touched && f.gender.invalid) {
+              <small class="err">Please select a gender option.</small>
+            }
+          </div>
+          <div>
+            <label for="register-phone">Phone number</label>
+            <input id="register-phone" type="tel" formControlName="phoneNumber"
+                   placeholder="+1 555 123 4567" autocomplete="tel"
+                   [class.invalid]="f.phoneNumber.touched && f.phoneNumber.invalid">
+            @if (f.phoneNumber.touched && f.phoneNumber.invalid) {
+              <small class="err">Enter a valid phone number.</small>
+            }
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
             <label>Password</label>
             <input type="password" formControlName="password" placeholder="••••••••"
                    [class.invalid]="f.password.touched && f.password.invalid">

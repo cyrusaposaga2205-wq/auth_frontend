@@ -88,6 +88,14 @@ export class AuthService {
   clearError() { this.errorSignal.set(null); }
   setError(msg: string) { this.errorSignal.set(msg); }
 
+  updateCurrentUserProfile(profile: Partial<User>): void {
+    const current = this.currentUserSignal();
+    if (!current || current.id !== profile.id && profile.id !== undefined) return;
+    const updated = { ...current, ...profile };
+    this.currentUserSignal.set(updated);
+    localStorage.setItem('current_user', JSON.stringify(updated));
+  }
+
   private handleLoginSuccess(authData: AuthResponse) {
     this.tokenSignal.set(authData.token);
     this.currentUserSignal.set(authData.user);

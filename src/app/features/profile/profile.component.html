@@ -1,0 +1,115 @@
+<main class="profile-page">
+  <header class="profile-page-header">
+    <a class="back-link" [routerLink]="backLink">← Back</a>
+    <span class="workspace-label">Flowtrack · Profile</span>
+  </header>
+
+  @if (isLoading()) {
+    <section class="profile-state card" aria-live="polite">Loading profile…</section>
+  } @else if (profile(); as person) {
+    <section class="profile-hero card">
+      <div class="avatar-xl">{{ person.name.charAt(0).toUpperCase() }}</div>
+      <div class="profile-identity">
+        <span class="role-pill">{{ person.role }}</span>
+        <h1>{{ person.name }}</h1>
+        <p class="status-line"><span class="status-indicator"></span>{{ person.statusMessage || 'No status shared yet' }}</p>
+      </div>
+      @if (canEdit() && !isEditing()) {
+        <button class="btn btn-primary" type="button" (click)="startEditing()">Edit profile</button>
+      }
+    </section>
+
+    @if (notice()) { <div class="notice" role="status">{{ notice() }}</div> }
+
+    @if (isEditing()) {
+      <form class="profile-card edit-card" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+        <div class="section-heading">
+          <div><span class="eyebrow">PROFILE DETAILS</span><h2>Edit profile</h2></div>
+          <span class="private-note">Contact details are only shown to you and admins.</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Full name</span>
+            <input formControlName="name" autocomplete="name">
+            @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+              <small>Name must be between 2 and 100 characters.</small>
+            }
+          </label>
+          <label class="field">
+            <span>Gender</span>
+            <select formControlName="gender">
+              <option value="">Choose an option</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="non-binary">Non-binary</option>
+              <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Phone number</span>
+            <input type="tel" formControlName="phoneNumber" autocomplete="tel">
+            @if (profileForm.controls.phoneNumber.touched && profileForm.controls.phoneNumber.invalid) {
+              <small>Enter a valid phone number.</small>
+            }
+          </label>
+          <label class="field field-wide">
+            <span>Status</span>
+            <input formControlName="statusMessage" maxlength="120" placeholder="What are you working on?">
+            <small class="field-help">A short update shown to your team.</small>
+          </label>
+          <label class="field field-wide">
+            <span>Bio</span>
+            <textarea formControlName="bio" maxlength="500" rows="5" placeholder="Tell your team a little about yourself"></textarea>
+            <small class="field-help">Up to 500 characters, visible to signed-in teammates.</small>
+          </label>
+        </div>
+
+        @if (error()) { <div class="form-error" role="alert">{{ error() }}</div> }
+        <div class="form-actions">
+          <button class="btn btn-secondary" type="button" (click)="cancelEditing()">Cancel</button>
+          <button class="btn btn-primary" type="submit" [disabled]="isSaving()">
+            @if (isSaving()) { Saving… } @else { Save profile }
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="profile-grid">
+        <section class="profile-card about-card">
+          <span class="eyebrow">ABOUT</span>
+          <h2>Bio</h2>
+          <p class="bio-text">{{ person.bio || 'This teammate has not added a bio yet.' }}</p>
+          <div class="public-status">
+            <span class="eyebrow">CURRENT STATUS</span>
+            <p>{{ person.statusMessage || 'No status shared yet' }}</p>
+          </div>
+        </section>
+
+        <section class="profile-card details-card">
+          <span class="eyebrow">DETAILS</span>
+          <h2>Profile details</h2>
+          <dl>
+            @if (person.email) {
+              <div><dt>Email</dt><dd>{{ person.email }}</dd></div>
+            }
+            @if (person.gender !== undefined) {
+              <div><dt>Gender</dt><dd>{{ genderLabel(person.gender) }}</dd></div>
+            }
+            @if (person.phoneNumber !== undefined) {
+              <div><dt>Phone</dt><dd>{{ person.phoneNumber || 'Not provided' }}</dd></div>
+            }
+            <div><dt>Account type</dt><dd class="capitalize">{{ person.role }}</dd></div>
+            @if (person.createdAt) {
+              <div><dt>Joined</dt><dd>{{ person.createdAt | date:'mediumDate' }}</dd></div>
+            }
+          </dl>
+          @if (!isOwnProfile() && !auth.isAdmin()) {
+            <p class="privacy-note">Email, gender, and phone are private to this teammate and administrators.</p>
+          }
+        </section>
+      </div>
+    }
+  } @else {
+    <section class="profile-state card" role="alert">{{ error() || 'This profile could not be found.' }}</section>
+  }
+</main>

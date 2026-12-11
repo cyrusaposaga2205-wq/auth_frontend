@@ -24,6 +24,18 @@ export const routes: Routes = [
       import('./features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/profile.component').then(m => m.ProfileComponent),
+  },
+  {
+    path: 'profile/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/profile.component').then(m => m.ProfileComponent),
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, adminGuard],
     loadComponent: () =>
@@ -49,6 +61,8 @@ export const routes: Routes = [
         import('./features/user/overview/overview.component').then(m => m.UserOverviewComponent) },
       { path: 'my-tasks', loadComponent: () =>
         import('./features/user/my-tasks/my-tasks.component').then(m => m.MyTasksComponent) },
+      { path: 'team', loadComponent: () =>
+        import('./features/user/team/team.component').then(m => m.TeamComponent) },
     ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },

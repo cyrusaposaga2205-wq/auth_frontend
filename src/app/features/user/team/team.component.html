@@ -1,0 +1,35 @@
+<section class="team-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">YOUR WORKSPACE</span>
+      <h2>Meet your team</h2>
+      <p>View teammate profiles and the status they’ve shared.</p>
+    </div>
+    <span class="member-count">{{ members().length }} members</span>
+  </header>
+
+  @if (isLoading()) {
+    <div class="empty-state">Loading teammates…</div>
+  } @else if (error()) {
+    <div class="empty-state error-state" role="alert">{{ error() }}</div>
+  } @else if (members().length === 0) {
+    <div class="empty-state">No active teammate profiles yet.</div>
+  } @else {
+    <div class="team-grid">
+      @for (member of members(); track member.id) {
+        <article class="member-card">
+          <div class="member-top">
+            <div class="avatar">{{ member.name.charAt(0).toUpperCase() }}</div>
+            <div class="member-heading">
+              <h3>{{ member.name }}</h3>
+              <span class="role">{{ member.role }}</span>
+            </div>
+          </div>
+          <p class="member-status"><span></span>{{ member.statusMessage || 'No status shared yet' }}</p>
+          <p class="member-bio">{{ member.bio || 'This teammate has not added a bio yet.' }}</p>
+          <a class="view-profile" [routerLink]="['/profile', member.id]">View profile <span aria-hidden="true">→</span></a>
+        </article>
+      }
+    </div>
+  }
+</section>

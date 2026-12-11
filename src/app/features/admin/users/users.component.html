@@ -44,6 +44,7 @@
           </td>
           <td class="text-right">
             <div class="action-buttons">
+              <a class="btn btn-secondary btn-sm" [routerLink]="['/profile', u.id]">View / edit profile</a>
               <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'user'" (click)="openModal(u, 'promote')">Promote</button>
               <button class="btn btn-secondary btn-sm" *ngIf="u.role === 'admin' && !isSelf(u)" (click)="openModal(u, 'demote')">Demote</button>
               <button class="btn btn-danger btn-sm" *ngIf="u.isActive && !isSelf(u)" (click)="openModal(u, 'disable')">Disable</button>
