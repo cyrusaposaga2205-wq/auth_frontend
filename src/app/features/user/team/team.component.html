@@ -17,6 +17,7 @@
   } @else {
     <div class="team-grid">
       @for (member of members(); track member.id) {
+        <!--
         <article class="member-card">
           <div class="member-top">
             <div class="avatar">{{ member.name.charAt(0).toUpperCase() }}</div>
@@ -25,10 +26,13 @@
               <span class="role">{{ member.role }}</span>
             </div>
           </div>
+
+      
           <p class="member-status"><span></span>{{ member.statusMessage || 'No status shared yet' }}</p>
           <p class="member-bio">{{ member.bio || 'This teammate has not added a bio yet.' }}</p>
           <a class="view-profile" [routerLink]="['/profile', member.id]">View profile <span aria-hidden="true">→</span></a>
         </article>
+      -->
       }
     </div>
   }
