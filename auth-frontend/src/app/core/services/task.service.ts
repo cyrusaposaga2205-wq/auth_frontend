@@ -55,6 +55,11 @@ export class TaskService {
       .pipe(map(r => r.data || []));
   }
 
+  createUser(data: { name: string; email: string; password: string }): Observable<User> {
+    return this.http.post<ApiResponse<User>>(`${this.apiUrl}/admin/users/create`, data)
+      .pipe(map(r => r.data!));
+  }
+
   promote(id: number): Observable<User> {
     return this.http.patch<ApiResponse<User>>(`${this.apiUrl}/admin/users/${id}/promote`, {})
       .pipe(map(r => r.data!));

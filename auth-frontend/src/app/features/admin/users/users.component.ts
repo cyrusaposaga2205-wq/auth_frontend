@@ -1,6 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { TaskService } from '../../../core/services/task.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { User } from '../../../core/models';
@@ -10,13 +11,29 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css'],
 })
 export class AdminUsersComponent {
+  private fb = inject(FormBuilder);
+
   users = signal<User[]>([]);
   searchQuery = signal('');
+
+  showCreateModal = signal(false);
+  createError = signal<string | null>(null);
+  isCreating = signal(false);
+  createForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    password: ['', [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.maxLength(50),
+      Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)/),
+    ]],
+  });
   
   modalOpen = signal(false);
   modalAction = signal<'promote' | 'demote' | 'disable' | 'activate' | null>(null);
@@ -40,6 +57,40 @@ export class AdminUsersComponent {
     this.taskSvc.getUsers().subscribe({
       next: (u) => this.users.set(u),
       error: () => this.users.set([])
+    });
+  }
+
+  openCreateModal() {
+    this.createForm.reset({ name: '', email: '', password: '' });
+    this.createError.set(null);
+    this.showCreateModal.set(true);
+  }
+
+  closeCreateModal() {
+    this.showCreateModal.set(false);
+  }
+
+  createUser() {
+    if (this.createForm.invalid) {
+      this.createForm.markAllAsTouched();
+      return;
+    }
+
+    this.createError.set(null);
+    this.isCreating.set(true);
+
+    this.taskSvc.createUser(this.createForm.getRawValue()).pipe(
+      finalize(() => this.isCreating.set(false)),
+    ).subscribe({
+      next: () => {
+        this.toast.show('User created successfully!', 'success');
+        this.closeCreateModal();
+        this.createForm.reset({ name: '', email: '', password: '' });
+        this.refresh();
+      },
+      error: (err) => {
+        this.createError.set(err.error?.error?.message || 'Failed to create user');
+      },
     });
   }
 
